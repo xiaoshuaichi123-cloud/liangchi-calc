@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1677ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="量尺计算器">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231677ff'/%3E%3Cpath d='M24 76V26M24 76H74' stroke='%23fff' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M24 38L62 76' stroke='%23fdba74' stroke-width='7' stroke-linecap='round' stroke-dasharray='8 7'/%3E%3Cpath d='M24 58L42 58L42 76' fill='none' stroke='%23fb923c' stroke-width='5'/%3E%3C/svg%3E">
+<title>全屋定制量尺计算器</title>
+<style>
+  :root {
+    --bg: #f0f3f8;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --sub: #64748b;
+    --muted: #94a3b8;
+    --blue: #1677ff;
+    --blue-soft: #eff6ff;
+    --green: #10b981;
+    --green-dark: #047857;
+    --green-soft: #ecfdf5;
+    --green-border: #6ee7b7;
+    --orange: #f97316;
+    --orange-dark: #c2410c;
+    --orange-soft: #fff7ed;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --warn-text: #92400e;
+    --err-bg: #fef2f2;
+    --err-border: #fca5a5;
+    --err-text: #991b1b;
+    --radius: 16px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: calc(12px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom));
+    overscroll-behavior-y: contain;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 26px rgba(15, 23, 42, 0.08);
+    padding: 16px 14px 18px;
+    min-width: 0;
+  }
+
+  /* 顶栏 */
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .head-left h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+
+  .head-left .sub {
+    font-size: 12px;
+    color: var(--sub);
+    margin-top: 3px;
+  }
+
+  .head-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--border-strong);
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    min-height: 34px;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+
+  .mini-btn:hover, .mini-btn:active {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  /* 图形区 */
+  .diagram-wrap {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fafcff;
+    overflow: hidden;
+  }
+
+  .diagram-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #edf2f7;
+    background: #fff;
+  }
+
+  .diagram-tip {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .drag-live {
+    display: none;
+    font-size: 11px;
+    color: #fff;
+    background: var(--orange);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .drag-live.show { display: inline-block; }
+
+  .canvas-tools {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .tool-chip {
+    border: 1px solid var(--border-strong);
+    background: #f8fafc;
+    color: var(--sub);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-height: 28px;
+    transition: all .14s;
+  }
+
+  .tool-chip.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  .tool-chip.drag-on {
+    background: var(--orange-soft);
+    border-color: var(--orange);
+    color: var(--orange-dark);
+  }
+
+  #diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 7px 10px;
+    border-top: 1px solid #edf2f7;
+    background: #fff;
+    font-size: 11.5px;
+    color: var(--sub);
+  }
+
+  .leg-i {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* 快捷输入条 */
+  .editor-bar {
+    margin-top: 11px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: #f8fafc;
+    border: 1.5px solid #dbeafe;
+    transition: border-color .15s, background .15s;
+  }
+
+  .editor-bar.is-angle {
+    border-color: #fed7aa;
+    background: #fffaf5;
+  }
+
+  .editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  .editor-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .editor-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .editor-tag.is-computed {
+    background: #d1fae5;
+    color: #047857;
+  }
+
+  .editor-tag.is-angle {
+    background: #ffedd5;
+    color: #c2410c;
+  }
+
+  .editor-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .input-box {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  #val-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 42px 0 13px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    background: #fff;
+    border: 2px solid var(--blue);
+    border-radius: 11px;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  .editor-bar.is-angle #val-input {
+    border-color: var(--orange);
+  }
+
+  #val-input::-webkit-outer-spin-button,
+  #val-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  #val-unit {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sub);
+    pointer-events: none;
+  }
+
+  .btn-next {
+    height: 48px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 11px;
+    background: #0f172a;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-next:active {
+    background: #1e293b;
+  }
+
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .q-chip {
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 32px;
+    transition: all .12s;
+  }
+
+  .q-chip:hover, .q-chip:active {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  .editor-bar.is-angle .q-chip:hover,
+  .editor-bar.is-angle .q-chip:active {
+    border-color: var(--orange);
+    color: var(--orange-dark);
+    background: var(--orange-soft);
+  }
+
+  .inline-err {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: var(--err-bg);
+    border: 1px solid var(--err-border);
+    color: var(--err-text);
+    font-size: 12.5px;
+    font-weight: 500;
+    display: none;
+  }
+
+  .inline-err.show { display: block; }
+
+  /* 核心大字结论卡 */
+  .hero {
+    margin-top: 12px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--green-border);
+    background: linear-gradient(180deg, #ecfdf5 0%, #f8fefb 100%);
+  }
+
+  .hero.is-warn {
+    border-color: var(--warn-border);
+    background: linear-gradient(180deg, #fffbeb 0%, #fefdf7 100%);
+  }
+
+  .hero.is-err {
+    border-color: var(--err-border);
+    background: linear-gradient(180deg, #fef2f2 0%, #fff8f8 100%);
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hero-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .status-pill.ok { background: #d1fae5; color: #065f46; }
+  .status-pill.warn { background: #fef3c7; color: #92400e; }
+  .status-pill.err { background: #fee2e2; color: #991b1b; }
+  .status-pill.len { background: #d1fae5; color: #065f46; }
+
+  .hero-big {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-top: 4px;
+    color: #065f46;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .hero.is-warn .hero-big { color: #b45309; }
+  .hero.is-err .hero-big { color: #b91c1c; }
+
+  .hero-big small {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--sub);
+    margin-left: 3px;
+  }
+
+  /* 精简两行现场指标 */
+  .metrics {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .metric-row {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .depth-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+
+  .depth-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sub);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .help-pill {
+    border: 1px solid #bfdbfe;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: all .14s;
+  }
+
+  .help-pill:hover, .help-pill:active {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .guide-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .guide-tab {
+    border: 1px solid var(--border-strong);
+    background: #f8fafc;
+    color: var(--sub);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .guide-tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .guide-svg-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fafcff;
+    padding: 6px 4px;
+    overflow: hidden;
+  }
+
+  #guide-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .guide-note {
+    margin-top: 9px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: #334155;
+    line-height: 1.55;
+  }
+
+  .depth-pills {
+    display: flex;
+    gap: 4px;
+  }
+
+  .d-pill {
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--sub);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 24px;
+  }
+
+  .d-pill.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #fff;
+  }
+
+  .hl-open { color: #b45309; font-weight: 800; }
+  .hl-tight { color: #dc2626; font-weight: 800; }
+  .hl-ok { color: #059669; font-weight: 800; }
+
+  .metric-split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .metric-split b {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-sub {
+    font-size: 12px;
+    color: var(--sub);
+  }
+
+  /* 小区与柜子备注条 */
+  .note-box {
+    margin-top: 11px;
+    padding: 10px 11px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+  }
+
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  @media (max-width: 420px) {
+    .note-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .note-field {
+    position: relative;
+    min-width: 0;
+  }
+
+  .note-field input {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    min-width: 0;
+  }
+
+  .note-field input::placeholder {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .note-field input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2.5px rgba(22, 119, 255, 0.12);
+  }
+
+  #note-community {
+    padding-right: 28px;
+  }
+
+  .note-clear {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: #e2e8f0;
+    color: #475569;
+    border-radius: 999px;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .note-clear.show { display: inline-flex; }
+
+  .note-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .n-chip {
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 26px;
+    transition: all .12s;
+  }
+
+  .n-chip:hover, .n-chip:active {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  /* 底部双大按钮 */
+  .footer-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 11px;
+  }
+
+  .act-btn {
+    height: 46px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .1s, background .15s;
+  }
+
+  .act-btn:active { transform: translateY(1px); }
+
+  .act-btn.primary {
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(22, 119, 255, 0.25);
+  }
+
+  .act-btn.primary:hover { background: #0958d9; }
+
+  .act-btn.outline {
+    border: 1.5px solid var(--border-strong);
+    background: #fff;
+    color: #0f172a;
+  }
+
+  .act-btn.outline:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  /* SVG 可点击胶囊样式 */
+  .svg-pill {
+    cursor: pointer;
+  }
+
+  .svg-pill:hover .pill-rect {
+    filter: brightness(0.95);
+  }
+
+  .vertex-hit {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .vertex-hit:active { cursor: grabbing; }
+
+  /* 勾股表轻弹层 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 100;
+  }
+
+  .modal-mask.show { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 82vh;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal-head h2 {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .modal-body {
+    padding: 12px 14px 14px;
+    overflow-y: auto;
+  }
+
+  .scale-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .s-chip {
+    border: 1px solid var(--border-strong);
+    background: #f8fafc;
+    color: var(--sub);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .s-chip.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  table.tri {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.tri th {
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 12px;
+    padding: 8px 4px;
+    border-bottom: 1px solid #bfdbfe;
+  }
+
+  table.tri td {
+    padding: 9px 4px;
+    text-align: center;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  table.tri td.hyp {
+    color: var(--blue);
+    font-weight: 800;
+  }
+
+  .tbl-btn {
+    border: 1px solid #bfdbfe;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 0 2px;
+  }
+
+  .tbl-btn.check {
+    border-color: #fdba74;
+    background: var(--orange-soft);
+    color: var(--orange-dark);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(14px);
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <!-- 极简顶栏 -->
+  <header class="head">
+    <div class="head-left">
+      <h1>全屋定制量尺计算器</h1>
+      <div class="sub">点图上数值直接改，任填 3 项自动算第 4 项（mm）</div>
+    </div>
+    <div class="head-btns">
+      <button type="button" class="mini-btn" id="btn-install" style="display:none;background:#1677ff;border-color:#1677ff;color:#fff" onclick="installPWA()">安装</button>
+      <button type="button" class="mini-btn" id="btn-full" style="display:none" onclick="toggleFullscreen()">全屏</button>
+      <button type="button" class="mini-btn" onclick="openTriplesModal()">勾股表</button>
+      <button type="button" class="mini-btn" onclick="resetAll()">清零</button>
+    </div>
+  </header>
+
+  <!-- 超大图形交互主角 -->
+  <section class="diagram-wrap">
+    <div class="diagram-top">
+      <div class="diagram-tip">
+        <span>点击图上彩色数值直接修改</span>
+        <span class="drag-live" id="drag-live">拖拽中</span>
+      </div>
+      <div class="canvas-tools">
+        <button class="tool-chip" id="btn-mirror" onclick="toggleMirror()">镜像</button>
+        <button class="tool-chip" id="btn-drag" onclick="toggleDrag()">拖拽</button>
+      </div>
+    </div>
+
+    <svg id="diagram" viewBox="0 0 400 285" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="点击图上墙长或墙角数值直接编辑"></svg>
+
+    <div class="legend">
+      <span class="leg-i"><span class="dot" style="background:#1677ff"></span>输入边</span>
+      <span class="leg-i"><span class="dot" style="background:#f97316"></span>墙角 / 内角</span>
+      <span class="leg-i"><span class="dot" style="background:#10b981"></span>自动算出</span>
+    </div>
+  </section>
+
+  <!-- 紧贴图形下方的单行大字快捷输入条 -->
+  <section class="editor-bar" id="editor-bar">
+    <div class="editor-head">
+      <span class="editor-title" id="editor-title">修改：斜距 / 第三墙 c</span>
+      <span class="editor-tag" id="editor-tag">已锁定输入</span>
+    </div>
+    <div class="editor-row">
+      <div class="input-box">
+        <input type="number" inputmode="decimal" step="any" id="val-input" placeholder="输入数值" oninput="onValueInput(this.value)">
+        <span id="val-unit">mm</span>
+      </div>
+      <button class="btn-next" onclick="focusNextLocked()">下一项 ›</button>
+    </div>
+    <div class="quick-chips" id="quick-chips"></div>
+    <div class="inline-err" id="inline-err"></div>
+  </section>
+
+  <!-- 大字核心结论卡 -->
+  <section class="hero" id="hero-card">
+    <div class="hero-top">
+      <span class="hero-label" id="hero-label">实测墙角夹角 C</span>
+      <span class="status-pill err" id="hero-badge">明显偏钝角</span>
+    </div>
+    <div class="hero-big" id="hero-big">91.44<small>°</small></div>
+
+    <div class="metrics">
+      <div class="metric-row">
+        <div class="depth-bar">
+          <span class="depth-lbl">柜深偏缝参考 <button type="button" class="help-pill" onclick="openGuideModal('gap')">图解</button></span>
+          <div class="depth-pills">
+            <button class="d-pill" data-depth="350" onclick="setDepth(350)">350</button>
+            <button class="d-pill active" data-depth="600" onclick="setDepth(600)">600</button>
+            <button class="d-pill" data-depth="800" onclick="setDepth(800)">800</button>
+          </div>
+        </div>
+        <div id="depth-text">—</div>
+      </div>
+      <div class="metric-row metric-split">
+        <span style="display:inline-flex;align-items:center;gap:6px">台锯斜切角 <b id="miter-val">44.28°</b> <button type="button" class="help-pill" onclick="openGuideModal('cut')">切角图</button></span>
+        <span class="metric-sub" id="extra-sub">较直角 +12 mm · 半角 45.72°</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 小区与柜子备注 -->
+  <section class="note-box" aria-label="图纸备注">
+    <div class="note-grid">
+      <div class="note-field">
+        <input type="text" id="note-community" maxlength="30" placeholder="小区/房号（如 碧桂园 3-801）" oninput="onCommunityInput(this.value)">
+        <button type="button" class="note-clear" id="btn-clear-comm" aria-label="清空小区房号" onclick="clearCommunity()">×</button>
+      </div>
+      <div class="note-field">
+        <input type="text" id="note-cabinet" maxlength="24" placeholder="柜子位置（如 主卧衣柜左角）">
+      </div>
+    </div>
+    <div class="note-chips">
+      <button type="button" class="n-chip" onclick="pickCabinet('主卧衣柜')">主卧衣柜</button>
+      <button type="button" class="n-chip" onclick="pickCabinet('次卧衣柜')">次卧衣柜</button>
+      <button type="button" class="n-chip" onclick="pickCabinet('厨房橱柜')">厨房橱柜</button>
+      <button type="button" class="n-chip" onclick="pickCabinet('餐边柜')">餐边柜</button>
+      <button type="button" class="n-chip" onclick="pickCabinet('玄关柜')">玄关柜</button>
+      <button type="button" class="n-chip" onclick="pickCabinet('阳台柜')">阳台柜</button>
+    </div>
+  </section>
+
+  <!-- 底部大按钮 -->
+  <div class="footer-btns">
+    <button class="act-btn outline" onclick="copyResult()">复制结果</button>
+    <button class="act-btn primary" onclick="exportPNG()">存图 PNG</button>
+  </div>
+</main>
+
+<!-- 勾股放线速查弹层 -->
+<div class="modal-mask" id="tri-modal" onclick="if(event.target===this)closeTriplesModal()">
+  <div class="modal" role="dialog" aria-label="勾股放线速查表">
+    <div class="modal-head">
+      <h2>常用勾股放线表（mm）</h2>
+      <button class="modal-close" onclick="closeTriplesModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="scale-row">
+        <span style="font-size:12.5px;color:var(--sub);font-weight:600">倍数：</span>
+        <button class="s-chip active" data-s="100" onclick="setTripleScale(100)">×100</button>
+        <button class="s-chip" data-s="200" onclick="setTripleScale(200)">×200</button>
+        <button class="s-chip" data-s="50" onclick="setTripleScale(50)">×50</button>
+        <button class="s-chip" data-s="1" onclick="setTripleScale(1)">×1</button>
+      </div>
+      <table class="tri">
+        <thead>
+          <tr><th>墙1 (a)</th><th>墙2 (b)</th><th>斜距 (c)</th><th>填入</th></tr>
+        </thead>
+        <tbody id="tri-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 实景数据图解轻弹层 -->
+<div class="modal-mask" id="guide-modal" onclick="if(event.target===this)closeGuideModal()">
+  <div class="modal" role="dialog" aria-label="量尺数据实景图解" style="max-width:480px">
+    <div class="modal-head">
+      <h2>量尺数据图解（实时联动）</h2>
+      <button type="button" class="modal-close" onclick="closeGuideModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="guide-tabs" role="tablist">
+        <button type="button" class="guide-tab active" id="gtab-gap" onclick="switchGuideTab('gap')">① 斜距与柜深缝隙</button>
+        <button type="button" class="guide-tab" id="gtab-cut" onclick="switchGuideTab('cut')">② 台锯斜切角 vs 半角</button>
+      </div>
+      <div class="guide-svg-box">
+        <svg id="guide-svg" viewBox="0 0 520 252" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="实时量尺数据图解"></svg>
+      </div>
+      <div class="guide-note" id="guide-note"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== 常量与状态 ====================
+const TRIPLES = [
+  [3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25],
+  [20, 21, 29], [12, 35, 37], [9, 40, 41], [28, 45, 53],
+  [11, 60, 61], [16, 63, 65], [33, 56, 65], [48, 55, 73],
+  [13, 84, 85], [36, 77, 85], [39, 80, 89], [65, 72, 97]
+];
+
+const LABELS = {
+  a: { short: '墙1', full: '墙1 a（左墙）', unit: 'mm', isAngle: false },
+  b: { short: '墙2', full: '墙2 b（右墙）', unit: 'mm', isAngle: false },
+  c: { short: '斜距', full: '斜距 / 第三墙 c', unit: 'mm', isAngle: false },
+  C: { short: 'C', full: '墙角 C', unit: '°', isAngle: true }
+};
+
+const SVG_W = 400;
+const SVG_H = 285;
+const PAD = 62;
+const EPS = 1e-7;
+
+const state = {
+  values: { a: 600, b: 800, c: 1012, C: 91.44 },
+  angles: { A: 52.21, B: 36.35, C: 91.44 },
+  lockedOrder: ['a', 'b', 'c'],   // 固定 3 项，按最近编辑顺序排列
+  computedKey: 'C',               // 第 4 项自动计算（绿色）
+  selectedKey: 'c',               // 当前编辑项
+  cabDepthMm: 600,
+  mirror: false,
+  dragMode: false,
+  isDragging: false,
+  dragVertex: null,
+  dragPts: null,
+  dragScale: 1,
+  lastPts: null,
+  tripleScale: 100
+};
+
+// ==================== 基础数学与格式化 ====================
+const deg2rad = d => d * Math.PI / 180;
+const rad2deg = r => r * 180 / Math.PI;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+function fmtLen(n) {
+  if (!isFinite(n)) return '—';
+  const v = Number(n.toFixed(1));
+  return Object.is(v, -0) ? '0' : v.toString();
+}
+
+function fmtAng(n) {
+  if (!isFinite(n)) return '—';
+  const v = Number(n.toFixed(2));
+  return Object.is(v, -0) ? '0' : v.toString();
+}
+
+// 4 选 3 统一求解器（不修改 state，返回 { ok, values, angles } 或 { error }）
+function solve4Choose3(baseValues, lockedOrder, computedKey) {
+  let { a, b, c, C } = baseValues;
+
+  if (computedKey === 'C') {
+    if (![a, b, c].every(x => isFinite(x) && x > 0)) return { error: '请输入大于 0 的三边长度。' };
+    if (a + b <= c + EPS || a + c <= b + EPS || b + c <= a + EPS) {
+      return { error: `构不成三角形：斜距 c 需小于 ${fmtLen(a + b)} mm 且大于 ${fmtLen(Math.abs(a - b))} mm。` };
+    }
+    C = rad2deg(Math.acos(clamp((a * a + b * b - c * c) / (2 * a * b), -1, 1)));
+  } else if (computedKey === 'c') {
+    if (![a, b].every(x => isFinite(x) && x > 0)) return { error: '请输入大于 0 的两面墙长。' };
+    if (!isFinite(C) || C <= 0 || C >= 180) return { error: '墙角 C 必须在 0° ~ 180° 之间。' };
+    c = Math.sqrt(Math.max(0, a * a + b * b - 2 * a * b * Math.cos(deg2rad(C))));
+  } else if (computedKey === 'b') {
+    if (![a, c].every(x => isFinite(x) && x > 0)) return { error: '请输入大于 0 的墙1 和斜距 c。' };
+    if (!isFinite(C) || C <= 0 || C >= 180) return { error: '墙角 C 必须在 0° ~ 180° 之间。' };
+    const rad = deg2rad(C);
+    const sinC = Math.sin(rad), cosC = Math.cos(rad);
+    const disc = c * c - a * a * sinC * sinC;
+    if (disc < -1e-6) {
+      return { error: `斜距 c 过短，当前夹角下至少需大于 ${fmtLen(a * sinC)} mm。` };
+    }
+    const sqrtD = Math.sqrt(Math.max(0, disc));
+    const r1 = a * cosC + sqrtD;
+    const r2 = a * cosC - sqrtD;
+    const valid = [r1, r2].filter(r => r > 1e-4);
+    if (!valid.length) {
+      return { error: `当前夹角下斜距 c=${fmtLen(c)} 太短，请增大斜距或减小夹角。` };
+    }
+    b = valid.length === 1 ? valid[0] : (Math.abs(valid[0] - baseValues.b) <= Math.abs(valid[1] - baseValues.b) ? valid[0] : valid[1]);
+  } else if (computedKey === 'a') {
+    if (![b, c].every(x => isFinite(x) && x > 0)) return { error: '请输入大于 0 的墙2 和斜距 c。' };
+    if (!isFinite(C) || C <= 0 || C >= 180) return { error: '墙角 C 必须在 0° ~ 180° 之间。' };
+    const rad = deg2rad(C);
+    const sinC = Math.sin(rad), cosC = Math.cos(rad);
+    const disc = c * c - b * b * sinC * sinC;
+    if (disc < -1e-6) {
+      return { error: `斜距 c 过短，当前夹角下至少需大于 ${fmtLen(b * sinC)} mm。` };
+    }
+    const sqrtD = Math.sqrt(Math.max(0, disc));
+    const r1 = b * cosC + sqrtD;
+    const r2 = b * cosC - sqrtD;
+    const valid = [r1, r2].filter(r => r > 1e-4);
+    if (!valid.length) {
+      return { error: `当前夹角下斜距 c=${fmtLen(c)} 太短，请增大斜距或减小夹角。` };
+    }
+    a = valid.length === 1 ? valid[0] : (Math.abs(valid[0] - baseValues.a) <= Math.abs(valid[1] - baseValues.a) ? valid[0] : valid[1]);
+  }
+
+  // 验证并算出 A、B
+  const cosA = clamp((a * a + c * c - b * b) / (2 * a * c), -1, 1);
+  const cosB = clamp((b * b + c * c - a * a) / (2 * b * c), -1, 1);
+  const A = rad2deg(Math.acos(cosA));
+  const B = rad2deg(Math.acos(cosB));
+  return { ok: true, values: { a, b, c, C }, angles: { A, B, C } };
+}
+
+function analyzeCorner(a, b, c, C, depthMm) {
+  const diff = Math.abs(C - 90);
+  const stdC = Math.sqrt(a * a + b * b);
+  const deltaC = c - stdC;
+  const miterCut = (180 - C) / 2;
+  const halfAng = C / 2;
+  let level = 'ok', badge = '方正直角';
+  if (diff <= 0.3) { level = 'ok'; badge = '方正直角'; }
+  else if (diff <= 1.2) { level = 'warn'; badge = C > 90 ? '微偏钝角' : '微偏锐角'; }
+  else { level = 'err'; badge = diff > 8 ? (C > 90 ? '钝角异形角' : '锐角异形角') : (C > 90 ? '明显偏钝角' : '明显偏锐角'); }
+  const gapAllowed = diff <= 45;
+  const gapMm = depthMm * Math.abs(Math.cos(deg2rad(C)));
+  return { diff, stdC, deltaC, miterCut, halfAng, level, badge, gapAllowed, gapMm };
+}
+
+// ==================== 大字可点击 SVG 渲染引擎 ====================
+function buildSVG(opts = {}) {
+  const { forExport = false, screenOverride = null } = opts;
+  const { a, b, c, C } = state.values;
+  const { A, B } = state.angles;
+  const { computedKey, selectedKey, mirror, dragMode } = state;
+
+  let QA, QB, QC, scale;
+  if (screenOverride) {
+    QA = screenOverride.QA;
+    QB = screenOverride.QB;
+    QC = screenOverride.QC;
+    scale = screenOverride.scale;
+  } else {
+    // A(0,0) 左下，B(c,0) 右下，C(xC, yC) 上方；左墙 a (AC)，右墙 b (BC)，底边 c (AB)
+    const xC = (a * a + c * c - b * b) / (2 * c);
+    const yC = Math.sqrt(Math.max(0, a * a - xC * xC));
+    const rawPts = [
+      { x: 0, y: 0 },
+      { x: c, y: 0 },
+      { x: xC, y: -yC }
+    ].map(p => ({ x: mirror ? -p.x : p.x, y: p.y }));
+
+    const minX = Math.min(...rawPts.map(p => p.x));
+    const maxX = Math.max(...rawPts.map(p => p.x));
+    const minY = Math.min(...rawPts.map(p => p.y));
+    const maxY = Math.max(...rawPts.map(p => p.y));
+    const spanX = Math.max(maxX - minX, EPS);
+    const spanY = Math.max(maxY - minY, EPS);
+    scale = Math.min((SVG_W - 2 * PAD) / spanX, (SVG_H - 2 * PAD) / spanY);
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const mapPt = p => ({ x: (p.x - cx) * scale + SVG_W / 2, y: (p.y - cy) * scale + SVG_H / 2 });
+    QA = mapPt(rawPts[0]);
+    QB = mapPt(rawPts[1]);
+    QC = mapPt(rawPts[2]);
+  }
+
+  if (!forExport) {
+    state.lastPts = { QA, QB, QC, scale };
+  }
+
+  const parts = [];
+  const placedBoxes = [];
+
+  if (forExport) {
+    parts.push(`<rect x="0" y="0" width="${SVG_W}" height="${SVG_H}" fill="#fafcff"/>`);
+  }
+
+  // 轻网格
+  let g = '<g stroke="#edf2f9" stroke-width="1">';
+  for (let x = 25; x < SVG_W; x += 25) g += `<line x1="${x}" y1="0" x2="${x}" y2="${SVG_H}"/>`;
+  for (let y = 25; y < SVG_H; y += 25) g += `<line x1="0" y1="${y}" x2="${SVG_W}" y2="${y}"/>`;
+  g += '</g>';
+  parts.push(g);
+
+  // 淡填色
+  parts.push(`<polygon points="${QA.x.toFixed(1)},${QA.y.toFixed(1)} ${QB.x.toFixed(1)},${QB.y.toFixed(1)} ${QC.x.toFixed(1)},${QC.y.toFixed(1)}" fill="rgba(22,119,255,0.06)"/>`);
+
+  // 三个内角弧线（墙角 C 加粗突出）
+  const angleDefs = [
+    { key: 'A', Pv: QA, Q: QB, R: QC, deg: A, main: false },
+    { key: 'B', Pv: QB, Q: QA, R: QC, deg: B, main: false },
+    { key: 'C', Pv: QC, Q: QA, R: QB, deg: C, main: true }
+  ];
+  const smallAngleJobs = [];
+  let mainAngleGeom = null;
+
+  for (const ad of angleDefs) {
+    const { Pv, Q, R, deg, main } = ad;
+    const l1 = Math.hypot(Q.x - Pv.x, Q.y - Pv.y);
+    const l2 = Math.hypot(R.x - Pv.x, R.y - Pv.y);
+    const t1 = Math.atan2(Q.y - Pv.y, Q.x - Pv.x);
+    const t2 = Math.atan2(R.y - Pv.y, R.x - Pv.x);
+    let d = t2 - t1;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    const bis = t1 + d / 2;
+    const r = clamp(Math.min(l1, l2) * (main ? 0.28 : 0.2), 13, main ? 30 : 22);
+    const isRight = Math.abs(deg - 90) <= 0.15;
+    const isSel = main && !forExport && selectedKey === 'C';
+    const isComp = main && computedKey === 'C';
+    const strokeCol = isComp ? '#10b981' : (isSel ? '#0f172a' : '#f97316');
+    const fillCol = isComp ? 'rgba(16,185,129,0.18)' : 'rgba(249,115,22,0.16)';
+    const sw = main ? (isSel ? 3.4 : 2.6) : 1.6;
+
+    if (isRight) {
+      const sz = clamp(Math.min(l1, l2) * 0.16, 11, 18);
+      const u1 = { x: Math.cos(t1), y: Math.sin(t1) };
+      const u2 = { x: Math.cos(t2), y: Math.sin(t2) };
+      const p1 = { x: Pv.x + u1.x * sz, y: Pv.y + u1.y * sz };
+      const p2 = { x: Pv.x + (u1.x + u2.x) * sz, y: Pv.y + (u1.y + u2.y) * sz };
+      const p3 = { x: Pv.x + u2.x * sz, y: Pv.y + u2.y * sz };
+      parts.push(`<polygon points="${Pv.x.toFixed(1)},${Pv.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)} ${p3.x.toFixed(1)},${p3.y.toFixed(1)}" fill="${fillCol}"/>`);
+      parts.push(`<path d="M${p1.x.toFixed(1)},${p1.y.toFixed(1)} L${p2.x.toFixed(1)},${p2.y.toFixed(1)} L${p3.x.toFixed(1)},${p3.y.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="${sw}"/>`);
+    } else {
+      const sweep = d > 0 ? 1 : 0;
+      const s1 = { x: Pv.x + r * Math.cos(t1), y: Pv.y + r * Math.sin(t1) };
+      const s2 = { x: Pv.x + r * Math.cos(t2), y: Pv.y + r * Math.sin(t2) };
+      parts.push(`<path d="M${Pv.x.toFixed(1)},${Pv.y.toFixed(1)} L${s1.x.toFixed(1)},${s1.y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 0 ${sweep} ${s2.x.toFixed(1)},${s2.y.toFixed(1)} Z" fill="${fillCol}"/>`);
+      parts.push(`<path d="M${s1.x.toFixed(1)},${s1.y.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 0 ${sweep} ${s2.x.toFixed(1)},${s2.y.toFixed(1)}" fill="none" stroke="${strokeCol}" stroke-width="${sw}"/>`);
+    }
+
+    if (main) mainAngleGeom = { Pv, bis, absD: Math.abs(d), r, deg, isRight };
+    else smallAngleJobs.push({ key: ad.key, Pv, bis, r, deg, isRight });
+  }
+
+  // 三条边（左墙 a, 右墙 b, 斜距/第三墙 c）
+  const edgeDefs = [
+    { key: 'a', p1: QA, p2: QC, opp: QB, val: a, tag: '墙1' },
+    { key: 'b', p1: QB, p2: QC, opp: QA, val: b, tag: '墙2' },
+    { key: 'c', p1: QA, p2: QB, opp: QC, val: c, tag: computedKey === 'C' ? '斜距' : '墙c' }
+  ];
+
+  for (const ed of edgeDefs) {
+    const isComp = computedKey === ed.key;
+    const isSel = !forExport && selectedKey === ed.key;
+    const color = isComp ? '#10b981' : '#1677ff';
+    if (isSel) {
+      parts.push(`<line x1="${ed.p1.x.toFixed(1)}" y1="${ed.p1.y.toFixed(1)}" x2="${ed.p2.x.toFixed(1)}" y2="${ed.p2.y.toFixed(1)}" stroke="#facc15" stroke-width="8" stroke-linecap="round" opacity="0.65"/>`);
+    }
+    const dash = (ed.key === 'c' && !isComp && computedKey === 'C') ? ' stroke-dasharray="8 5"' : '';
+    parts.push(`<line x1="${ed.p1.x.toFixed(1)}" y1="${ed.p1.y.toFixed(1)}" x2="${ed.p2.x.toFixed(1)}" y2="${ed.p2.y.toFixed(1)}" stroke="${color}" stroke-width="${isComp ? 4.2 : 3.4}" stroke-linecap="round"${dash}/>`);
+  }
+
+  // 三个顶点圆点（拖拽模式下放大带光圈提示）
+  for (const [k, pt] of [['A', QA], ['B', QB], ['C', QC]]) {
+    const isC = k === 'C';
+    if (dragMode && !forExport) {
+      parts.push(`<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="10" fill="rgba(249,115,22,0.22)" stroke="#f97316" stroke-width="1.4" stroke-dasharray="2.5 2"/>`);
+    }
+    parts.push(`<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${isC ? 5.5 : 4.2}" fill="${isC ? '#f97316' : '#1677ff'}" stroke="#fff" stroke-width="2"/>`);
+    placedBoxes.push({ x: pt.x - 8, y: pt.y - 8, w: 16, h: 16 });
+  }
+
+  // 三个大字可点击边长胶囊（外法线方向偏移，绝不压线）
+  for (const ed of edgeDefs) {
+    const isComp = computedKey === ed.key;
+    const isSel = !forExport && selectedKey === ed.key;
+    const numStr = fmtLen(ed.val);
+    const bg = isComp ? '#10b981' : '#1677ff';
+    const tw = Math.max(66, ed.tag.length * 10.5 + numStr.length * 9.8 + 18);
+    const th = 28;
+
+    const mid = { x: (ed.p1.x + ed.p2.x) / 2, y: (ed.p1.y + ed.p2.y) / 2 };
+    const dx = ed.p2.x - ed.p1.x, dy = ed.p2.y - ed.p1.y;
+    const len = Math.hypot(dx, dy) || 1;
+    let nx = -dy / len, ny = dx / len;
+    if (nx * (ed.opp.x - mid.x) + ny * (ed.opp.y - mid.y) > 0) { nx = -nx; ny = -ny; }
+
+    let lx = clamp(mid.x + nx * 24, tw / 2 + 6, SVG_W - tw / 2 - 6);
+    let ly = clamp(mid.y + ny * 24, th / 2 + 6, SVG_H - th / 2 - 6);
+    const box = { x: lx - tw / 2, y: ly - th / 2, w: tw, h: th };
+    // 若与顶点或其他边胶囊冲突则再向外推一点
+    if (hasOverlap(box, placedBoxes)) {
+      lx = clamp(mid.x + nx * 36, tw / 2 + 6, SVG_W - tw / 2 - 6);
+      ly = clamp(mid.y + ny * 36, th / 2 + 6, SVG_H - th / 2 - 6);
+    }
+    placedBoxes.push({ x: lx - tw / 2, y: ly - th / 2, w: tw, h: th });
+
+    const ring = isSel ? `<rect x="${(lx - tw / 2 - 3.5).toFixed(1)}" y="${(ly - th / 2 - 3.5).toFixed(1)}" width="${(tw + 7).toFixed(1)}" height="${th + 7}" rx="12" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="4 2.5"/>` : '';
+    const dataAttr = forExport ? '' : ` class="svg-pill" data-edit="${ed.key}"`;
+    parts.push(`<g${dataAttr}>
+      ${ring}
+      <rect class="pill-rect" x="${(lx - tw / 2).toFixed(1)}" y="${(ly - th / 2).toFixed(1)}" width="${tw.toFixed(1)}" height="${th}" rx="9" fill="${bg}" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="${lx.toFixed(1)}" y="${(ly + 1).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#ffffff">
+        <tspan font-size="10.5" font-weight="600" opacity="0.92">${ed.tag} </tspan><tspan font-size="15.5" font-weight="800">${numStr}</tspan>
+      </text>
+    </g>`);
+  }
+
+  // 主墙角 C 大字可点击胶囊（优先放角内侧，放不下自动拉到外侧空白处）
+  if (mainAngleGeom) {
+    const { Pv, bis, absD, r, deg, isRight } = mainAngleGeom;
+    const isComp = computedKey === 'C';
+    const isSel = !forExport && selectedKey === 'C';
+    const numStr = `${fmtAng(deg)}°`;
+    const tw = Math.max(76, 16 + numStr.length * 9.5 + 16);
+    const th = 28;
+    const bg = isComp ? '#10b981' : '#f97316';
+
+    // 主墙角 C 胶囊统一优先放在顶角外侧空白处（清晰露出直角小方框/弧线，绝不遮挡几何符号）
+    let pos = null;
+    const angs = [
+      bis + Math.PI, bis + Math.PI + 0.55, bis + Math.PI - 0.55,
+      bis + Math.PI + 1.05, bis + Math.PI - 1.05, bis + Math.PI / 2, bis - Math.PI / 2
+    ];
+    for (const distOut of [36, 48, 60]) {
+      for (const ang of angs) {
+        const lx = clamp(Pv.x + Math.cos(ang) * distOut, tw / 2 + 6, SVG_W - tw / 2 - 6);
+        const ly = clamp(Pv.y + Math.sin(ang) * distOut, th / 2 + 6, SVG_H - th / 2 - 6);
+        const box = { x: lx - tw / 2, y: ly - th / 2, w: tw, h: th };
+        if (!hasOverlap(box, placedBoxes) && !isPointInTriangle(lx, ly, QA, QB, QC)) {
+          pos = { lx, ly, box, outside: true };
+          break;
+        }
+      }
+      if (pos) break;
+    }
+    if (!pos) {
+      const lx = clamp(Pv.x, tw / 2 + 6, SVG_W - tw / 2 - 6);
+      const ly = clamp(Pv.y - 34, th / 2 + 6, SVG_H - th / 2 - 6);
+      pos = { lx, ly, box: { x: lx - tw / 2, y: ly - th / 2, w: tw, h: th }, outside: true };
+    }
+    placedBoxes.push(pos.box);
+
+    const leader = pos.outside
+      ? `<line x1="${Pv.x.toFixed(1)}" y1="${Pv.y.toFixed(1)}" x2="${pos.lx.toFixed(1)}" y2="${pos.ly.toFixed(1)}" stroke="${bg}" stroke-width="1.5" stroke-dasharray="3 2.5"/>`
+      : '';
+    const ring = isSel ? `<rect x="${(pos.lx - tw / 2 - 3.5).toFixed(1)}" y="${(pos.ly - th / 2 - 3.5).toFixed(1)}" width="${(tw + 7).toFixed(1)}" height="${th + 7}" rx="12" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="4 2.5"/>` : '';
+    const dataAttr = forExport ? '' : ` class="svg-pill" data-edit="C"`;
+    parts.push(`<g${dataAttr}>
+      ${leader}
+      ${ring}
+      <rect class="pill-rect" x="${(pos.lx - tw / 2).toFixed(1)}" y="${(pos.ly - th / 2).toFixed(1)}" width="${tw.toFixed(1)}" height="${th}" rx="9" fill="${bg}" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="${pos.lx.toFixed(1)}" y="${(pos.ly + 1).toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#ffffff">
+        <tspan font-size="11" font-weight="700" opacity="0.92">C </tspan><tspan font-size="15.5" font-weight="800">${numStr}</tspan>
+      </text>
+    </g>`);
+  }
+
+  // 另外两个内角 A / B 的精简小字（仅在有空隙时显示，避免拥挤）
+  for (const sj of smallAngleJobs) {
+    const text = `${fmtAng(sj.deg)}°`;
+    const tw = text.length * 6.2 + 8, th = 14;
+    const lx = sj.Pv.x + Math.cos(sj.bis) * (sj.r + 14);
+    const ly = sj.Pv.y + Math.sin(sj.bis) * (sj.r + 14);
+    const box = { x: lx - tw / 2, y: ly - th / 2, w: tw, h: th };
+    if (isPointInTriangle(lx, ly, QA, QB, QC) && !hasOverlap(box, placedBoxes)) {
+      placedBoxes.push(box);
+      parts.push(`<text x="${lx.toFixed(1)}" y="${(ly + 0.5).toFixed(1)}" font-size="10.5" font-weight="700" fill="#ea580c" text-anchor="middle" dominant-baseline="middle" stroke="#fafcff" stroke-width="3" paint-order="stroke">${text}</text>`);
+    }
+  }
+
+  // 拖拽模式下加入透明顶点热区
+  if (dragMode && !forExport) {
+    for (const [k, pt] of [['A', QA], ['B', QB], ['C', QC]]) {
+      parts.push(`<circle class="vertex-hit" data-vertex="${k}" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="22" fill="rgba(0,0,0,0)"/>`);
+    }
+  }
+
+  return parts.join('\n');
+}
+
+function hasOverlap(a, list) {
+  return list.some(b => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y);
+}
+
+function isPointInTriangle(px, py, A, B, C) {
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const d1 = cross({ x: px, y: py }, A, B);
+  const d2 = cross({ x: px, y: py }, B, C);
+  const d3 = cross({ x: px, y: py }, C, A);
+  return !(((d1 < 0) || (d2 < 0) || (d3 < 0)) && ((d1 > 0) || (d2 > 0) || (d3 > 0)));
+}
+
+function pointToSegmentDist(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq < 1e-9) return Math.hypot(p.x - a.x, p.y - a.y);
+  const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq, 0, 1);
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+// ==================== 界面同步渲染 ====================
+function renderAll(opts = {}) {
+  renderEditorBar(opts.keepInputValue);
+  renderHero();
+  document.getElementById('diagram').innerHTML = buildSVG(opts);
+}
+
+function renderEditorBar(keepInputValue = false) {
+  const k = state.selectedKey;
+  const meta = LABELS[k];
+  const isComputed = k === state.computedKey;
+  const bar = document.getElementById('editor-bar');
+  bar.classList.toggle('is-angle', meta.isAngle);
+
+  document.getElementById('editor-title').textContent = `修改：${meta.full}`;
+  const tag = document.getElementById('editor-tag');
+  if (isComputed) {
+    tag.className = 'editor-tag is-computed';
+    tag.textContent = '当前算出项，改值自动切换';
+  } else if (meta.isAngle) {
+    tag.className = 'editor-tag is-angle';
+    tag.textContent = '已锁定夹角';
+  } else {
+    tag.className = 'editor-tag';
+    tag.textContent = '已锁定边长';
+  }
+
+  document.getElementById('val-unit').textContent = meta.unit;
+  const input = document.getElementById('val-input');
+  if (!keepInputValue) {
+    input.value = meta.isAngle ? fmtAng(state.values[k]) : fmtLen(state.values[k]);
+  }
+
+  const chipsBox = document.getElementById('quick-chips');
+  if (meta.isAngle) {
+    chipsBox.innerHTML = [
+      [90, '90° 直角'], [135, '135°'], [120, '120°'], [60, '60°'], [45, '45°']
+    ].map(([v, txt]) => `<button class="q-chip" onclick="applyQuickValue(${v})">${txt}</button>`).join('');
+  } else {
+    chipsBox.innerHTML = [600, 800, 1000, 1200, 1500]
+      .map(v => `<button class="q-chip" onclick="applyQuickValue(${v})">${v}</button>`).join('');
+  }
+}
+
+function renderHero() {
+  const { a, b, c, C } = state.values;
+  const info = analyzeCorner(a, b, c, C, state.cabDepthMm);
+  const comp = state.computedKey;
+  const hero = document.getElementById('hero-card');
+  const lbl = document.getElementById('hero-label');
+  const badge = document.getElementById('hero-badge');
+  const big = document.getElementById('hero-big');
+
+  if (comp === 'C') {
+    hero.className = `hero is-${info.level}`;
+    lbl.textContent = '自动算出 · 墙角夹角 C';
+    badge.className = `status-pill ${info.level}`;
+    badge.textContent = info.badge;
+    big.innerHTML = `${fmtAng(C)}<small>°</small>`;
+  } else {
+    hero.className = 'hero';
+    lbl.textContent = `自动算出 · ${LABELS[comp].full}`;
+    badge.className = 'status-pill len';
+    badge.textContent = '由其余 3 项算出';
+    big.innerHTML = `${fmtLen(state.values[comp])}<small>mm</small>`;
+  }
+
+  // 柜深偏缝参考
+  const dt = document.getElementById('depth-text');
+  if (!info.gapAllowed) {
+    dt.innerHTML = `偏离直角超过 45°（异形角），请按实测角度 <b>${fmtAng(C)}°</b> 画图定制。`;
+  } else if (info.diff <= 0.05) {
+    dt.innerHTML = `<span class="hl-ok">${state.cabDepthMm}mm 柜深：基本贴齐（偏差 &lt; 0.5 mm）</span>`;
+  } else if (C > 90) {
+    dt.innerHTML = `${state.cabDepthMm}mm 柜深：前端 <span class="hl-open">外口张开约 ${fmtLen(info.gapMm)} mm</span>`;
+  } else {
+    dt.innerHTML = `${state.cabDepthMm}mm 柜深：前端 <span class="hl-tight">内收挤死约 ${fmtLen(info.gapMm)} mm</span>`;
+  }
+
+  document.getElementById('miter-val').textContent = `${fmtAng(info.miterCut)}°`;
+  const sign = info.deltaC >= 0 ? '+' : '';
+  document.getElementById('extra-sub').textContent = `较直角斜距 ${sign}${fmtLen(info.deltaC)} mm · 半角 ${fmtAng(info.halfAng)}°`;
+}
+
+function showInlineErr(msg) {
+  const el = document.getElementById('inline-err');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function hideInlineErr() {
+  document.getElementById('inline-err').classList.remove('show');
+}
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+// ==================== 4 选 3 编辑与切换逻辑 ====================
+function selectKey(k, shouldFocus = true) {
+  state.selectedKey = k;
+  hideInlineErr();
+  renderAll(false);
+  if (shouldFocus) {
+    const inp = document.getElementById('val-input');
+    inp.focus();
+    setTimeout(() => { try { inp.select(); } catch (_) {} }, 10);
+  }
+}
+
+function applyEditValue(k, numVal, keepInputValue = false) {
+  if (!isFinite(numVal) || numVal <= 0) {
+    showInlineErr('请输入大于 0 的数字。');
+    return false;
+  }
+
+  let nextLocked = [...state.lockedOrder];
+  let nextComp = state.computedKey;
+
+  if (k === nextComp) {
+    // 用户直接改了当前绿色算出项：若改角度 C，优先释放斜距 c；否则释放最久未改的一项
+    const releaseKey = (k === 'C') ? 'c' : nextLocked[0];
+    nextLocked = nextLocked.filter(x => x !== releaseKey);
+    nextLocked.push(k);
+    nextComp = releaseKey;
+  } else {
+    nextLocked = nextLocked.filter(x => x !== k);
+    nextLocked.push(k);
+  }
+
+  const candidateVals = { ...state.values, [k]: numVal };
+  const res = solve4Choose3(candidateVals, nextLocked, nextComp);
+  if (res.error) {
+    showInlineErr(res.error);
+    return false;
+  }
+
+  hideInlineErr();
+  state.values = res.values;
+  state.angles = res.angles;
+  state.lockedOrder = nextLocked;
+  state.computedKey = nextComp;
+  renderAll({ keepInputValue });
+  return true;
+}
+
+function onValueInput(raw) {
+  const s = String(raw).trim();
+  if (s === '') {
+    showInlineErr('请输入数值…');
+    return;
+  }
+  const num = parseFloat(s);
+  applyEditValue(state.selectedKey, num, true);
+}
+
+function applyQuickValue(v) {
+  const inp = document.getElementById('val-input');
+  inp.value = v;
+  applyEditValue(state.selectedKey, v, false);
+}
+
+function focusNextLocked() {
+  const order = state.lockedOrder;
+  const idx = order.indexOf(state.selectedKey);
+  const next = order[(idx + 1) % order.length] || 'a';
+  selectKey(next, true);
+}
+
+function setDepth(mm) {
+  state.cabDepthMm = mm;
+  document.querySelectorAll('[data-depth]').forEach(b => b.classList.toggle('active', Number(b.dataset.depth) === mm));
+  renderHero();
+}
+
+function toggleMirror() {
+  state.mirror = !state.mirror;
+  document.getElementById('btn-mirror').classList.toggle('active', state.mirror);
+  renderAll({ keepInputValue: true });
+}
+
+function toggleDrag() {
+  state.dragMode = !state.dragMode;
+  const btn = document.getElementById('btn-drag');
+  btn.classList.toggle('drag-on', state.dragMode);
+  btn.textContent = state.dragMode ? '拖拽中' : '拖拽';
+  renderAll({ keepInputValue: true });
+  showToast(state.dragMode ? '已开启拖拽：按住顶点 A/B/C 拖动' : '已切换回点击改数模式');
+}
+
+const COMMUNITY_KEY = 'liangchi_last_community';
+
+function onCommunityInput(val) {
+  const trimmed = String(val || '');
+  try { localStorage.setItem(COMMUNITY_KEY, trimmed); } catch (_) {}
+  const btn = document.getElementById('btn-clear-comm');
+  if (btn) btn.classList.toggle('show', trimmed.trim().length > 0);
+}
+
+function clearCommunity() {
+  const el = document.getElementById('note-community');
+  el.value = '';
+  onCommunityInput('');
+  el.focus();
+}
+
+function pickCabinet(name) {
+  const el = document.getElementById('note-cabinet');
+  el.value = name;
+  showToast(`已备注：${name}`);
+}
+
+function getNoteMeta() {
+  const commEl = document.getElementById('note-community');
+  const cabEl = document.getElementById('note-cabinet');
+  const community = commEl ? commEl.value.trim() : '';
+  const cabinet = cabEl ? cabEl.value.trim() : '';
+  const parts = [community, cabinet].filter(Boolean);
+  return {
+    community,
+    cabinet,
+    parts,
+    title: parts.length ? parts.join(' · ') : ''
+  };
+}
+
+function safeFilenamePart(str) {
+  return String(str || '')
+    .replace(/[\\/:*?"<>|]/g, '')
+    .replace(/\s+/g, '')
+    .slice(0, 32);
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function resetAll() {
+  state.values = { a: 600, b: 800, c: 1012, C: 91.44 };
+  state.lockedOrder = ['a', 'b', 'c'];
+  state.computedKey = 'C';
+  state.selectedKey = 'c';
+  state.mirror = false;
+  state.dragMode = false;
+  document.getElementById('btn-mirror').classList.remove('active');
+  document.getElementById('btn-drag').classList.remove('drag-on');
+  document.getElementById('btn-drag').textContent = '拖拽';
+  // 清零仅清空柜子位置，保留小区房号方便同一户连续量尺
+  const cabEl = document.getElementById('note-cabinet');
+  if (cabEl) cabEl.value = '';
+  const res = solve4Choose3(state.values, state.lockedOrder, state.computedKey);
+  if (res.ok) { state.values = res.values; state.angles = res.angles; }
+  hideInlineErr();
+  renderAll();
+  showToast('已清零（已保留小区房号）');
+}
+
+// ==================== SVG 点击与顶点拖拽绑定 ====================
+(function bindSvgInteractions() {
+  const svg = document.getElementById('diagram');
+
+  svg.addEventListener('click', evt => {
+    const pill = evt.target && evt.target.closest ? evt.target.closest('[data-edit]') : null;
+    if (!pill) return;
+    evt.stopPropagation();
+    selectKey(pill.dataset.edit, true);
+  });
+
+  const getCoords = evt => {
+    const r = svg.getBoundingClientRect();
+    return { x: ((evt.clientX - r.left) / r.width) * SVG_W, y: ((evt.clientY - r.top) / r.height) * SVG_H };
+  };
+  const ptLineDist = (p, p1, p2) => {
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    return Math.abs((p.x - p1.x) * dy - (p.y - p1.y) * dx) / (Math.hypot(dx, dy) || 1);
+  };
+
+  svg.addEventListener('pointerdown', evt => {
+    if (!state.dragMode) return;
+    const vEl = evt.target && evt.target.dataset && evt.target.dataset.vertex ? evt.target : null;
+    if (!vEl || !state.lastPts) return;
+    evt.preventDefault();
+    state.isDragging = true;
+    state.dragVertex = vEl.dataset.vertex;
+    state.dragPts = { QA: { ...state.lastPts.QA }, QB: { ...state.lastPts.QB }, QC: { ...state.lastPts.QC } };
+    state.dragScale = state.lastPts.scale || 1;
+    document.getElementById('drag-live').classList.add('show');
+    if (svg.setPointerCapture) { try { svg.setPointerCapture(evt.pointerId); } catch (_) {} }
+  });
+
+  svg.addEventListener('pointermove', evt => {
+    if (!state.isDragging || !state.dragVertex) return;
+    evt.preventDefault();
+    const pt = getCoords(evt);
+    const nx = clamp(pt.x, 26, SVG_W - 26), ny = clamp(pt.y, 26, SVG_H - 26);
+    const k = state.dragVertex;
+    const pts = { QA: { ...state.dragPts.QA }, QB: { ...state.dragPts.QB }, QC: { ...state.dragPts.QC } };
+    pts[`Q${k}`] = { x: nx, y: ny };
+    const others = ['A', 'B', 'C'].filter(x => x !== k).map(x => pts[`Q${x}`]);
+    if (Math.hypot(nx - others[0].x, ny - others[0].y) < 34 || Math.hypot(nx - others[1].x, ny - others[1].y) < 34) return;
+    if (ptLineDist(pts[`Q${k}`], others[0], others[1]) < 18) return;
+
+    state.dragPts = pts;
+    const sc = state.dragScale;
+    const a = Math.hypot(pts.QA.x - pts.QC.x, pts.QA.y - pts.QC.y) / sc;
+    const b = Math.hypot(pts.QB.x - pts.QC.x, pts.QB.y - pts.QC.y) / sc;
+    const c = Math.hypot(pts.QA.x - pts.QB.x, pts.QA.y - pts.QB.y) / sc;
+    const res = solve4Choose3({ ...state.values, a, b, c }, ['a', 'b', 'c'], 'C');
+    if (res.ok) {
+      state.values = res.values;
+      state.angles = res.angles;
+      state.lockedOrder = ['a', 'b', 'c'];
+      state.computedKey = 'C';
+      renderAll({ screenOverride: { ...pts, scale: sc } });
+    }
+  });
+
+  function endDrag() {
+    if (!state.isDragging) return;
+    state.isDragging = false;
+    state.dragVertex = null;
+    document.getElementById('drag-live').classList.remove('show');
+  }
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+})();
+
+// ==================== 勾股放线表弹层 ====================
+function openTriplesModal() {
+  renderTriples();
+  document.getElementById('tri-modal').classList.add('show');
+}
+function closeTriplesModal() {
+  document.getElementById('tri-modal').classList.remove('show');
+}
+function setTripleScale(s) {
+  state.tripleScale = s;
+  document.querySelectorAll('.s-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.s) === s));
+  renderTriples();
+}
+function renderTriples() {
+  const s = state.tripleScale;
+  document.getElementById('tri-body').innerHTML = TRIPLES.map(t => {
+    const a = t[0] * s, b = t[1] * s, c = t[2] * s;
+    return `<tr>
+      <td>${a}</td>
+      <td>${b}</td>
+      <td class="hyp">${c}</td>
+      <td>
+        <button class="tbl-btn" onclick="useTripleDraw(${a},${b})">画直角</button>
+        <button class="tbl-btn check" onclick="useTripleCheck(${a},${b})">去测角</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function useTripleDraw(a, b) {
+  state.values = { ...state.values, a, b, C: 90 };
+  state.lockedOrder = ['a', 'b', 'C'];
+  state.computedKey = 'c';
+  state.selectedKey = 'C';
+  const res = solve4Choose3(state.values, state.lockedOrder, state.computedKey);
+  if (res.ok) { state.values = res.values; state.angles = res.angles; }
+  closeTriplesModal();
+  hideInlineErr();
+  renderAll();
+  showToast(`已画直角 ${a} × ${b}（斜距 ${fmtLen(state.values.c)}）`);
+}
+function useTripleCheck(a, b) {
+  const c = Math.round(Math.hypot(a, b));
+  state.values = { ...state.values, a, b, c };
+  state.lockedOrder = ['a', 'b', 'c'];
+  state.computedKey = 'C';
+  state.selectedKey = 'c';
+  const res = solve4Choose3(state.values, state.lockedOrder, state.computedKey);
+  if (res.ok) { state.values = res.values; state.angles = res.angles; }
+  closeTriplesModal();
+  hideInlineErr();
+  renderAll();
+  const inp = document.getElementById('val-input');
+  inp.focus();
+  setTimeout(() => { try { inp.select(); } catch (_) {} }, 20);
+  showToast(`已填基线 ${a} × ${b}，请输实测斜距 c`);
+}
+
+// ==================== 复制 & 存图 PNG ====================
+function copyResult() {
+  const { a, b, c, C } = state.values;
+  const info = analyzeCorner(a, b, c, C, state.cabDepthMm);
+  const note = getNoteMeta();
+  const header = note.title ? `【${note.title}】` : '【全屋定制量尺】';
+  const gapStr = info.gapAllowed
+    ? (C > 90 ? `外口张开约 ${fmtLen(info.gapMm)}mm` : (C < 90 ? `内收挤死约 ${fmtLen(info.gapMm)}mm` : '基本贴齐'))
+    : '异形角需画图定制';
+  const text = [
+    `${header} 墙角 C = ${fmtAng(C)}°（${info.badge}）`,
+    `墙1 a=${fmtLen(a)}mm，墙2 b=${fmtLen(b)}mm，斜距/墙 c=${fmtLen(c)}mm`,
+    `${state.cabDepthMm}mm柜深：${gapStr}`,
+    `台锯斜切角 ${fmtAng(info.miterCut)}°（半角 ${fmtAng(info.halfAng)}°）`
+  ].join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('已复制结果，可粘贴发微信'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast('已复制结果');
+  }
+}
+
+function exportPNG() {
+  const { a, b, c, C } = state.values;
+  const info = analyzeCorner(a, b, c, C, state.cabDepthMm);
+  const note = getNoteMeta();
+  const dateStr = todayStr();
+  const innerSvg = buildSVG({ forExport: true });
+  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${SVG_W}" height="${SVG_H}" viewBox="0 0 ${SVG_W} ${SVG_H}" font-family="PingFang SC, Microsoft YaHei, sans-serif">${innerSvg}</svg>`;
+  const blobUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+
+  const img = new Image();
+  img.onload = () => {
+    const sc = 2, CW = 460, CH = 486;
+    const canvas = document.createElement('canvas');
+    canvas.width = CW * sc; canvas.height = CH * sc;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(sc, sc);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, CW, CH);
+
+    // 58px 双行蓝底标题栏（小区房号·柜子位置 + 副标题与日期）
+    ctx.fillStyle = '#1677ff';
+    ctx.fillRect(0, 0, CW, 58);
+    ctx.fillStyle = '#fff';
+    if (note.title) {
+      ctx.font = 'bold 17.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(note.title, 20, 27);
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`全屋定制量尺示意图 · ${info.badge} · ${dateStr}`, 20, 47);
+    } else {
+      ctx.font = 'bold 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`全屋定制量尺示意图 · ${info.badge}`, 20, 27);
+      ctx.fillStyle = 'rgba(255,255,255,0.86)';
+      ctx.font = '12px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`测量日期：${dateStr}`, 20, 47);
+    }
+
+    ctx.drawImage(img, 30, 70, SVG_W, SVG_H);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeRect(30, 70, SVG_W, SVG_H);
+
+    const py = 368;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(30, py, SVG_W, 96);
+    ctx.strokeRect(30, py, SVG_W, 96);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 13.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(`墙1=${fmtLen(a)}mm   墙2=${fmtLen(b)}mm   斜/墙c=${fmtLen(c)}mm`, 44, py + 26);
+    ctx.fillStyle = '#c2410c';
+    ctx.fillText(`墙角 C = ${fmtAng(C)}°   台锯斜切角 = ${fmtAng(info.miterCut)}°`, 44, py + 52);
+    ctx.fillStyle = '#334155';
+    ctx.font = '12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const gapStr = info.gapAllowed
+      ? `${state.cabDepthMm}mm柜深：${C > 90 ? '外口张开' : (C < 90 ? '内收挤死' : '基本贴齐')}约 ${fmtLen(info.gapMm)} mm`
+      : '异形墙角，请按实测角度画图定制';
+    ctx.fillText(gapStr, 44, py + 78);
+
+    const nameParts = ['量尺', ...note.parts.map(safeFilenamePart).filter(Boolean), `${fmtLen(a)}-${fmtLen(b)}-${fmtLen(c)}`];
+    const link = document.createElement('a');
+    link.download = `${nameParts.join('_')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('量尺图 PNG 已导出');
+  };
+  img.onerror = () => showToast('导出失败，请重试');
+  img.src = blobUrl;
+}
+
+// ==================== 实时数据实景图解弹层 ====================
+let currentGuideTab = 'gap';
+
+function openGuideModal(tab = 'gap') {
+  currentGuideTab = tab;
+  document.getElementById('guide-modal').classList.add('show');
+  renderGuideModal();
+}
+
+function closeGuideModal() {
+  document.getElementById('guide-modal').classList.remove('show');
+}
+
+function switchGuideTab(tab) {
+  currentGuideTab = tab;
+  renderGuideModal();
+}
+
+function renderGuideModal() {
+  const { a, b, c, C } = state.values;
+  const depthMm = state.cabDepthMm;
+  const info = analyzeCorner(a, b, c, C, depthMm);
+
+  document.getElementById('gtab-gap').classList.toggle('active', currentGuideTab === 'gap');
+  document.getElementById('gtab-cut').classList.toggle('active', currentGuideTab === 'cut');
+
+  const svg = document.getElementById('guide-svg');
+  const note = document.getElementById('guide-note');
+  if (currentGuideTab === 'gap') {
+    const out = buildGuideGapSVG(a, b, c, C, info, depthMm);
+    svg.innerHTML = out.svg;
+    note.innerHTML = out.note;
+  } else {
+    const out = buildGuideCutSVG(C, info);
+    svg.innerHTML = out.svg;
+    note.innerHTML = out.note;
+  }
+}
+
+function buildGuideGapSVG(a, b, c, C, info, depthMm) {
+  const sign = info.deltaC >= 0 ? '+' : '';
+  const deltaTxt = `${sign}${fmtLen(info.deltaC)}`;
+  const defs = `<defs>
+    <marker id="g-arr-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="g-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="g-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>`;
+
+  // 1. 大角度异形角（|C - 90| > 45）
+  if (!info.gapAllowed) {
+    return {
+      svg: `${defs}
+        <rect x="24" y="24" width="472" height="204" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="260" y="74" text-anchor="middle" font-size="16" font-weight="800" fill="#b91c1c">当前为异形墙角（C = ${fmtAng(C)}°）</text>
+        <text x="260" y="106" text-anchor="middle" font-size="13.5" fill="#475569">偏离 90° 直角已超过 45°，不适用“直角柜偏缝”估算。</text>
+        <text x="260" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">墙1 a = ${fmtLen(a)} mm    墙2 b = ${fmtLen(b)} mm    斜距 c = ${fmtLen(c)} mm</text>
+        <text x="260" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c">请按实测角度 ${fmtAng(C)}° 画图定制，切角可点上方「② 台锯斜切角」查看。</text>`,
+      note: `💡 <b>提示</b>：${fmtAng(C)}° 属于明显异形角，下单前请务必按实测尺寸放样；封板对碰锯切刻度为 <b>${fmtAng(info.miterCut)}°</b>。`
+    };
+  }
+
+  // 2. 基本方正直角（|C - 90| <= 0.3）
+  if (info.diff <= 0.3) {
+    return {
+      svg: `${defs}
+        <rect x="130" y="42" width="185" height="158" rx="4" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+        <text x="222" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">标准直角柜</text>
+        <text x="222" y="129" text-anchor="middle" font-size="12.5" fill="#475569">背板贴墙 · 深 ${depthMm}mm</text>
+        <line x1="130" y1="42" x2="452" y2="42" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="130" y1="42" x2="130" y2="202" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M 130 70 L 158 70 L 158 42" fill="rgba(16,185,129,0.18)" stroke="#059669" stroke-width="2.2"/>
+        <text x="172" y="66" font-size="13" font-weight="800" fill="#047857">${fmtAng(C)}°</text>
+        <text x="291" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">墙2 b = ${fmtLen(b)} mm</text>
+        <text x="118" y="120" text-anchor="end" font-size="13.5" font-weight="700" fill="#0f172a">墙1 a</text>
+        <text x="118" y="139" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">${fmtLen(a)} mm</text>
+        <circle cx="452" cy="42" r="4.5" fill="#059669"/>
+        <circle cx="130" cy="202" r="4.5" fill="#059669"/>
+        <line x1="130" y1="202" x2="452" y2="42" stroke="#059669" stroke-width="2.2" stroke-dasharray="7 5" marker-start="url(#g-arr-g)" marker-end="url(#g-arr-g)"/>
+        <rect x="242" y="150" width="218" height="27" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1.3"/>
+        <text x="351" y="168" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">斜距 c = ${fmtLen(c)} mm</text>
+        <rect x="110" y="213" width="214" height="26" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+        <text x="217" y="230" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">基本贴齐（缝 ≈ ${fmtLen(info.gapMm)} mm）</text>`,
+      note: `✅ <b>方正直角</b>：当前误差仅 ${fmtAng(info.diff)}°，按 <b>90° 正常下单</b>即可；标准直角斜距为 ${fmtLen(info.stdC)} mm（偏差 ${deltaTxt} mm）。`
+    };
+  }
+
+  // 3. 钝角外张（C > 90.3）
+  if (C > 90) {
+    return {
+      svg: `${defs}
+        <rect x="132" y="42" width="176" height="158" rx="4" fill="rgba(22,119,255,0.10)" stroke="#1677ff" stroke-width="2"/>
+        <text x="220" y="90" text-anchor="middle" font-size="14" font-weight="800" fill="#1d4ed8">标准直角柜</text>
+        <text x="220" y="109" text-anchor="middle" font-size="12" fill="#475569" stroke="#f0f7ff" stroke-width="3" paint-order="stroke">伸出 ${depthMm} mm</text>
+        <line x1="132" y1="186" x2="308" y2="186" stroke="#1677ff" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65"/>
+        <text x="220" y="179" text-anchor="middle" font-size="12" fill="#1d4ed8">柜门前端</text>
+        <polygon points="132,42 132,200 72,200" fill="rgba(245,158,11,0.22)"/>
+        <line x1="132" y1="42" x2="132" y2="204" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <line x1="132" y1="42" x2="452" y2="42" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="132" y1="42" x2="72" y2="200" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M 121 71 A 31 31 0 0 0 163 42" fill="none" stroke="#d97706" stroke-width="2.2"/>
+        <rect x="139" y="50" width="60" height="23" rx="5" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.1"/>
+        <text x="169" y="66" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b45309">${fmtAng(C)}°</text>
+        <text x="292" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">墙2 b = ${fmtLen(b)} mm</text>
+        <text x="72" y="114" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">墙1 a</text>
+        <text x="72" y="133" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">${fmtLen(a)}</text>
+        <circle cx="452" cy="42" r="4.5" fill="#059669"/>
+        <circle cx="72" cy="200" r="4.5" fill="#059669"/>
+        <line x1="76" y1="200" x2="128" y2="200" stroke="#d97706" stroke-width="2.4" marker-start="url(#g-arr-w)" marker-end="url(#g-arr-w)"/>
+        <rect x="20" y="214" width="166" height="27" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+        <text x="103" y="232" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b45309">外口张开 ${fmtLen(info.gapMm)} mm</text>
+        <line x1="72" y1="200" x2="452" y2="42" stroke="#059669" stroke-width="2.2" stroke-dasharray="7 5" marker-start="url(#g-arr-g)" marker-end="url(#g-arr-g)"/>
+        <rect x="242" y="148" width="256" height="27" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1.3"/>
+        <text x="370" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">斜距 c = ${fmtLen(c)} (${deltaTxt})</text>
+        <text x="368" y="232" text-anchor="middle" font-size="12" fill="#64748b">标准直角斜距 ${fmtLen(info.stdC)} mm（示意已放大偏角）</text>`,
+      note: `⚠️ <b>钝角外张（${fmtAng(C)}°）</b>：把 ${depthMm}mm 深直角柜靠墙放入后，前端与实墙间会张开约 <b>${fmtLen(info.gapMm)} mm</b> 的楔形缝，建议提前加宽侧封板/收口条现场切斜。`
+    };
+  }
+
+  // 4. 锐角内收（C < 89.7）
+  return {
+    svg: `${defs}
+      <rect x="108" y="42" width="194" height="158" rx="4" fill="rgba(22,119,255,0.10)" stroke="#1677ff" stroke-width="2"/>
+      <text x="234" y="90" text-anchor="middle" font-size="14" font-weight="800" fill="#1d4ed8">标准直角柜</text>
+      <text x="234" y="109" text-anchor="middle" font-size="12" fill="#475569" stroke="#f0f7ff" stroke-width="3" paint-order="stroke">伸出 ${depthMm} mm</text>
+      <polygon points="108,42 108,200 164,200" fill="rgba(239,68,68,0.22)"/>
+      <line x1="108" y1="42" x2="108" y2="204" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+      <line x1="108" y1="42" x2="452" y2="42" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="108" y1="42" x2="164" y2="200" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M 119 73 A 33 33 0 0 0 141 42" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+      <rect x="142" y="50" width="60" height="23" rx="5" fill="#fef2f2" stroke="#ef4444" stroke-width="1.1"/>
+      <text x="172" y="66" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b91c1c">${fmtAng(C)}°</text>
+      <text x="280" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">墙2 b = ${fmtLen(b)} mm</text>
+      <text x="98" y="114" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">墙1 a</text>
+      <text x="98" y="133" text-anchor="end" font-size="12.5" font-weight="700" fill="#0f172a">${fmtLen(a)}</text>
+      <circle cx="452" cy="42" r="4.5" fill="#059669"/>
+      <circle cx="164" cy="200" r="4.5" fill="#059669"/>
+      <line x1="112" y1="200" x2="160" y2="200" stroke="#dc2626" stroke-width="2.4" marker-start="url(#g-arr-r)" marker-end="url(#g-arr-r)"/>
+      <rect x="52" y="214" width="168" height="27" rx="6" fill="#fef2f2" stroke="#ef4444" stroke-width="1.3"/>
+      <text x="136" y="232" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b91c1c">内收挤死 ${fmtLen(info.gapMm)} mm</text>
+      <line x1="164" y1="200" x2="452" y2="42" stroke="#059669" stroke-width="2.2" stroke-dasharray="7 5" marker-start="url(#g-arr-g)" marker-end="url(#g-arr-g)"/>
+      <rect x="260" y="148" width="238" height="27" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1.3"/>
+      <text x="379" y="166" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">斜距 c = ${fmtLen(c)} (${deltaTxt})</text>
+      <text x="372" y="232" text-anchor="middle" font-size="12" fill="#64748b">标准直角斜距 ${fmtLen(info.stdC)} mm（示意已放大偏角）</text>`,
+    note: `⛔ <b>锐角内收（${fmtAng(C)}°）</b>：墙体向内倾斜，${depthMm}mm 深直角柜前端会少出约 <b>${fmtLen(info.gapMm)} mm</b> 导致挤死塞不进！下单总宽需扣减或现场切斜背板。`
+  };
+}
+
+function buildGuideCutSVG(C, info) {
+  const isRight = info.diff <= 0.3;
+  const miterTxt = fmtAng(info.miterCut);
+  const halfTxt = fmtAng(info.halfAng);
+  const warnRight = isRight ? '直接按 45° 标准斜切' : '别调成 45°（会留缝）';
+  return {
+    svg: `
+      <line x1="260" y1="40" x2="56" y2="170" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+      <line x1="260" y1="40" x2="464" y2="170" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="260,40 260,104 106,202 74,158" fill="rgba(22,119,255,0.18)" stroke="#1677ff" stroke-width="2"/>
+      <polygon points="260,40 260,104 414,202 446,158" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2"/>
+      <line x1="260" y1="40" x2="260" y2="206" stroke="#f97316" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="260" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">墙角总夹角 ${fmtAng(C)}°（角平分拼接缝）</text>
+      <path d="M 225 62 A 41 41 0 0 0 260 81" fill="none" stroke="#f97316" stroke-width="2.2"/>
+      <rect x="160" y="88" width="92" height="25" rx="5" fill="#fff7ed" stroke="#f97316" stroke-width="1.1"/>
+      <text x="206" y="105" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">半角 ${halfTxt}°</text>
+      <path d="M 260 81 A 41 41 0 0 0 295 62" fill="none" stroke="#f97316" stroke-width="2.2"/>
+      <rect x="268" y="88" width="92" height="25" rx="5" fill="#fff7ed" stroke="#f97316" stroke-width="1.1"/>
+      <text x="314" y="105" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c2410c">半角 ${halfTxt}°</text>
+      <line x1="260" y1="104" x2="218" y2="35" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <text x="132" y="54" text-anchor="middle" font-size="12" fill="#64748b">板材 90° 直切线</text>
+      <line x1="184" y1="51" x2="225" y2="51" stroke="#64748b" stroke-width="1"/>
+      <rect x="26" y="182" width="188" height="44" rx="7" fill="#eff6ff" stroke="#1677ff" stroke-width="1.4"/>
+      <text x="120" y="201" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">台锯刻度调 ${miterTxt}°</text>
+      <text x="120" y="218" text-anchor="middle" font-size="12" fill="#475569">90° − ${halfTxt}° = ${miterTxt}°</text>
+      <rect x="306" y="182" width="188" height="44" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1.4"/>
+      <text x="400" y="201" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">碰角严丝合缝</text>
+      <text x="400" y="218" text-anchor="middle" font-size="12" fill="#475569">${warnRight}</text>
+      <text x="260" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">口诀：半角 ${halfTxt}° + 台锯斜切角 ${miterTxt}° = 90°</text>`,
+    note: `<b>现场锯切提示</b>：普通台锯/斜切锯在 0° 时为直切 90°，封板/踢脚线碰角时锯片调到 <b>${miterTxt}°</b>（两块板各切一刀对拼）；CAD 画角平分线时用 <b>半角 ${halfTxt}°</b>。`
+  };
+}
+
+// ==================== PWA 安装、全屏与离线缓存 ====================
+let deferredInstallPrompt = null;
+
+function isStandaloneMode() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+window.addEventListener('beforeinstallprompt', evt => {
+  evt.preventDefault();
+  deferredInstallPrompt = evt;
+  const btn = document.getElementById('btn-install');
+  if (btn && !isStandaloneMode()) btn.style.display = 'inline-flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('btn-install');
+  if (btn) btn.style.display = 'none';
+  showToast('已安装到手机桌面');
+});
+
+async function installPWA() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try {
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      document.getElementById('btn-install').style.display = 'none';
+    }
+  } catch (_) {}
+  deferredInstallPrompt = null;
+}
+
+function updateFullscreenBtn() {
+  const btn = document.getElementById('btn-full');
+  if (!btn) return;
+  const canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  if (!canFull || isStandaloneMode()) {
+    btn.style.display = 'none';
+    return;
+  }
+  btn.style.display = 'inline-flex';
+  const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  btn.textContent = active ? '退出' : '全屏';
+}
+
+function toggleFullscreen() {
+  const doc = document;
+  const el = doc.documentElement;
+  if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+    if (doc.exitFullscreen) doc.exitFullscreen();
+    else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+  } else {
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  }
+}
+
+document.addEventListener('fullscreenchange', updateFullscreenBtn);
+document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+
+// 初始化
+(function init() {
+  try {
+    const savedComm = localStorage.getItem(COMMUNITY_KEY) || '';
+    const commEl = document.getElementById('note-community');
+    if (commEl && savedComm) {
+      commEl.value = savedComm;
+      document.getElementById('btn-clear-comm').classList.add('show');
+    }
+  } catch (_) {}
+  const res = solve4Choose3(state.values, state.lockedOrder, state.computedKey);
+  if (res.ok) { state.values = res.values; state.angles = res.angles; }
+  renderAll();
+  updateFullscreenBtn();
+
+  // 仅在 https 或 localhost 下注册离线缓存 Service Worker（避免 file:// 报错）
+  const proto = location.protocol;
+  const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if ('serviceWorker' in navigator && (proto === 'https:' || isLocal)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
